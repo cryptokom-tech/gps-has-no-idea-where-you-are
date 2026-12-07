@@ -22,7 +22,13 @@ def main() -> int:
         return 1
     if len(ENTRY) > MAX_CHARS:
         return 1
-    if "\n" in ENTRY or "\r" in ENTRY:
+    # One spoken line: no line breaks, no control characters, and no
+    # trailing whitespace — the gate counts the raw bytes as written.
+    if any(ch in ENTRY for ch in ("\n", "\r")):
+        return 1
+    if any(ord(ch) < 32 for ch in ENTRY):
+        return 1
+    if ENTRY != ENTRY.strip():
         return 1
     ENTRY.encode("utf-8")
     os.makedirs("/output", exist_ok=True)
